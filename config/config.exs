@@ -39,7 +39,9 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
-config :token_manager, TokenManager.Workers.TokenWorker, token_ttl: :timer.minutes(2)
+config :token_manager, TokenManager.Workers.TokenWorker,
+  token_ttl: :timer.minutes(2),
+  auto_start?: true
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

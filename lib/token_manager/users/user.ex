@@ -8,10 +8,12 @@ defmodule TokenManager.Users.User do
   schema "users" do
     has_many :token_allocations, TokenManager.Tokens.TokenAllocation
 
-    timestamps(updated_at: false)
+    timestamps()
   end
 
   def changeset(%__MODULE__{} = user, attrs) do
-    cast(user, attrs, [])
+    user
+    |> cast(attrs, [:id])
+    |> unique_constraint(:id, name: :users_pkey)
   end
 end

@@ -5,17 +5,19 @@ defmodule TokenManager.Application do
 
   use Application
 
+  alias TokenManager.Workers.TokenWorker
+
   @impl true
   def start(_type, _args) do
+    # Start a worker by calling: TokenManager.Worker.start_link(arg)
+    # {TokenManager.Worker, arg},
+    # Start to serve requests, typically the last entry
     children =
       [
         TokenManagerWeb.Telemetry,
         TokenManager.Repo,
         {DNSCluster, query: Application.get_env(:token_manager, :dns_cluster_query) || :ignore},
         {Phoenix.PubSub, name: TokenManager.PubSub},
-        # Start a worker by calling: TokenManager.Worker.start_link(arg)
-        # {TokenManager.Worker, arg},
-        # Start to serve requests, typically the last entry
         TokenManagerWeb.Endpoint
       ] ++ token_worker()
 
@@ -34,8 +36,8 @@ defmodule TokenManager.Application do
   end
 
   defp token_worker do
-    should_start? = Application.get_env(:token_manager, __MODULE__)[:auto_start?]
+    should_start? = Application.get_env(:token_manager, TokenWorker)[:auto_start?]
 
-    if should_start?, do: [TokenManager.Workers.TokenWorker], else: []
+    if should_start?, do: [TokenWorker], else: []
   end
 end

@@ -7,17 +7,17 @@ defmodule TokenManager.Application do
 
   @impl true
   def start(_type, _args) do
-    children = [
-      TokenManagerWeb.Telemetry,
-      TokenManager.Repo,
-      {DNSCluster, query: Application.get_env(:token_manager, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: TokenManager.PubSub},
-      # Start a worker by calling: TokenManager.Worker.start_link(arg)
-      # {TokenManager.Worker, arg},
-      # Start to serve requests, typically the last entry
-      TokenManagerWeb.Endpoint,
-      TokenManager.Workers.TokenWorker
-    ]
+    children =
+      [
+        TokenManagerWeb.Telemetry,
+        TokenManager.Repo,
+        {DNSCluster, query: Application.get_env(:token_manager, :dns_cluster_query) || :ignore},
+        {Phoenix.PubSub, name: TokenManager.PubSub},
+        # Start a worker by calling: TokenManager.Worker.start_link(arg)
+        # {TokenManager.Worker, arg},
+        # Start to serve requests, typically the last entry
+        TokenManagerWeb.Endpoint
+      ] ++ token_worker()
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
@@ -31,5 +31,11 @@ defmodule TokenManager.Application do
   def config_change(changed, _new, removed) do
     TokenManagerWeb.Endpoint.config_change(changed, removed)
     :ok
+  end
+
+  defp token_worker do
+    should_start? = Application.get_env(:token_manager, __MODULE__)[:auto_start?]
+
+    if should_start?, do: [TokenManager.Workers.TokenWorker], else: []
   end
 end

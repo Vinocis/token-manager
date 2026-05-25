@@ -101,8 +101,15 @@ defmodule TokenManager.Tokens do
 
   defp fetch_or_create_user(repo, user_id) do
     case repo.get(User, user_id) do
-      nil -> repo.insert(%User{id: user_id})
-      user -> {:ok, user}
+      nil ->
+        dbg("IM HERE")
+          %User{}
+          |> User.changeset(%{id: user_id})
+          |> dbg()
+          |> repo.insert()
+
+      user ->
+        {:ok, user}
     end
   end
 

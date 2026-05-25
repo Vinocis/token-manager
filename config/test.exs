@@ -36,4 +36,6 @@ config :phoenix, :plug_init_mode, :runtime
 config :phoenix,
   sort_verified_routes_query_params: true
 
-config :token_manager, TokenManager.Workers.TokenWorker, token_ttl: 100
+config :token_manager, TokenManager.Workers.TokenWorker,
+  token_ttl: 100,
+  auto_start?: false

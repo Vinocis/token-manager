@@ -37,7 +37,7 @@ defmodule TokenManager.Workers.TokenWorker do
     state = maybe_release_oldest(state)
 
     case Tokens.acquire_token(user_id) do
-      {:ok, %{token: token}} = result ->
+      {:ok, %{updated_token: token}} = result ->
         timer_ref = Process.send_after(self(), {:release, token.id}, ttl())
         {:reply, result, %{state | timers: Map.put(state.timers, token.id, timer_ref)}}
 

@@ -25,4 +25,16 @@ defmodule TokenManagerWeb.Router do
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
+
+  scope "/api", TokenManagerWeb do
+    pipe_through :api
+
+    scope "/tokens" do
+      get "/", TokenController, :index
+      get "/:id", TokenController, :show
+      get "/:id/allocations", TokenController, :allocations
+      post "/acquire", TokenController, :acquire
+      delete "/active", TokenController, :clear_active
+    end
+  end
 end

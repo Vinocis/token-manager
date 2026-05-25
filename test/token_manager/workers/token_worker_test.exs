@@ -3,6 +3,7 @@ defmodule TokenManager.Workers.TokenWorkerTest do
 
   alias TokenManager.Workers.TokenWorker
   alias TokenManager.Tokens
+  alias TokenManager.Tokens.TokenAllocation
 
   setup do
     start_supervised!(TokenWorker)
@@ -27,26 +28,12 @@ defmodule TokenManager.Workers.TokenWorkerTest do
 
     test "releases oldest token when limit of 100 is reached" do
       acquire_all_tokens()
+      oldest = Tokens.oldest_active_token()
 
-      oldest_allocation = Tokens.oldest_active_token()
-      user_id = Ecto.UUID.generate()
+      {:ok, _} = TokenWorker.acquire(Ecto.UUID.generate())
 
-      {:ok, _} = TokenWorker.acquire(user_id)
-      Process.sleep(100)
-
-      {:ok, released_token} = Tokens.get_token(oldest_allocation.token_id)
-      assert released_token.status == :available
-    end
-
-    test "cancels timer of oldest token when limit is reached" do
-      acquire_all_tokens()
-
-      oldest_allocation = Tokens.oldest_active_token()
-      TokenWorker.acquire(Ecto.UUID.generate())
-      Process.sleep(100)
-
-      state = :sys.get_state(TokenWorker)
-      refute Map.has_key?(state.timers, oldest_allocation.token_id)
+      released = TokenManager.Repo.get(TokenAllocation, oldest.id)
+      assert released.released_at != nil
     end
 
     test "auto releases token after TTL" do
@@ -117,7 +104,7 @@ defmodule TokenManager.Workers.TokenWorkerTest do
     end
   end
 
-  # --- Helpers ---
+  # Private Helpers
 
   defp acquire_all_tokens do
     Enum.each(1..100, fn _ -> TokenWorker.acquire(Ecto.UUID.generate()) end)

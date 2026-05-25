@@ -97,6 +97,16 @@ defmodule TokenManager.Tokens do
     Repo.all(query)
   end
 
+  def get_active_allocation(token_id) do
+    query =
+      from(a in TokenAllocation,
+        where: a.token_id == ^token_id and is_nil(a.released_at),
+        limit: 1
+      )
+
+    Repo.one(query)
+  end
+
   ## Private Helpers
 
   defp fetch_or_create_user(repo, user_id) do

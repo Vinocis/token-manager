@@ -39,7 +39,7 @@ defmodule TokenManagerWeb.TokenController do
     end
   end
 
-  def clear_active(conn, _params) do
+  def deallocate_tokens(conn, _params) do
     with {:ok, _} <- TokenWorker.clear_active() do
       send_resp(conn, :no_content, "")
     end

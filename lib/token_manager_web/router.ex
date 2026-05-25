@@ -34,7 +34,7 @@ defmodule TokenManagerWeb.Router do
       get "/:id", TokenController, :show
       get "/:id/allocations", TokenController, :allocations
       post "/acquire", TokenController, :acquire
-      delete "/active", TokenController, :clear_active
+      patch "/deallocate", TokenController, :deallocate_tokens
     end
   end
 end

@@ -117,18 +117,18 @@ defmodule TokenManagerWeb.TokenControllerTest do
     end
   end
 
-  describe "DELETE /api/tokens/active" do
-    test "releases all active tokens and returns 200", %{conn: conn} do
+  describe "PATCH /api/tokens/deallocate" do
+    test "deallocates all active tokens and returns 200", %{conn: conn} do
       Enum.each(1..5, fn _ -> TokenWorker.acquire(Ecto.UUID.generate()) end)
 
-      conn = delete(conn, "/api/tokens/active")
+      conn = patch(conn, "/api/tokens/deallocate")
 
       assert response(conn, 204)
       assert Tokens.active_tokens_count() == 0
     end
 
-    test "returns 200 when no tokens are active", %{conn: conn} do
-      conn = delete(conn, "/api/tokens/active")
+    test "returns 200 when no tokens are allocated", %{conn: conn} do
+      conn = patch(conn, "/api/tokens/deallocate")
 
       assert response(conn, 204)
     end

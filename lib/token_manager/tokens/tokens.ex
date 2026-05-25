@@ -23,7 +23,7 @@ defmodule TokenManager.Tokens do
     Ecto.Multi.new()
     |> Ecto.Multi.run(:user, fn repo, _ -> fetch_or_create_user(repo, user_id) end)
     |> Ecto.Multi.run(:token, fn repo, _ -> fetch_available_token(repo) end)
-    |> Ecto.Multi.run(:update_token, fn repo, %{token: token} ->
+    |> Ecto.Multi.run(:updated_token, fn repo, %{token: token} ->
       mark_token_allocated(repo, token)
     end)
     |> Ecto.Multi.run(:allocation, fn repo, %{token: token} ->
@@ -62,7 +62,7 @@ defmodule TokenManager.Tokens do
   end
 
   def active_tokens_count do
-    query = from(t in Token, where: t.status == :in_use, select: count(t.id))
+    query = from(t in Token, where: t.status == :allocated, select: count(t.id))
 
     Repo.one(query)
   end
@@ -78,7 +78,7 @@ defmodule TokenManager.Tokens do
     )
     |> Ecto.Multi.update_all(
       :free_tokens,
-      from(t in Token, where: t.status == :in_use),
+      from(t in Token, where: t.status == :allocated),
       set: [status: :available]
     )
     |> Repo.transact()
@@ -102,11 +102,9 @@ defmodule TokenManager.Tokens do
   defp fetch_or_create_user(repo, user_id) do
     case repo.get(User, user_id) do
       nil ->
-        dbg("IM HERE")
-          %User{}
-          |> User.changeset(%{id: user_id})
-          |> dbg()
-          |> repo.insert()
+        %User{}
+        |> User.changeset(%{id: user_id})
+        |> repo.insert()
 
       user ->
         {:ok, user}

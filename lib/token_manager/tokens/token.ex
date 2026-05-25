@@ -4,7 +4,7 @@ defmodule TokenManager.Tokens.Token do
   import Ecto.Changeset
 
   @statuses [
-    :avaiable,
+    :available,
     :allocated
   ]
 
@@ -15,7 +15,7 @@ defmodule TokenManager.Tokens.Token do
   @primary_key {:id, :binary_id, autogenerate: true}
   @foreign_key_type :binary_id
   schema "tokens" do
-    field :status, Ecto.Enum, values: @statuses, default: :avaiable
+    field :status, Ecto.Enum, values: @statuses, default: :available
     has_many :allocations, TokenManager.Tokens.TokenAllocation
 
     timestamps()
